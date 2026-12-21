@@ -1,0 +1,132 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Bidding zone",
+        "description": "Choose the market zone you buy electricity in. Data: Energy-Charts.info (Fraunhofer ISE).",
+        "data": {
+          "zone": "Bidding zone"
+        }
+      },
+      "tariff": {
+        "title": "Your tariff",
+        "description": "Final price = (market price + margin + surcharge + grid fee) × (1 + VAT). Enter the amounts without VAT. Leave 0 to see the bare market price.",
+        "data": {
+          "surcharge_percent": "Supplier margin",
+          "surcharge": "Supplier surcharge",
+          "grid_fee": "Grid fee and levies",
+          "vat": "VAT",
+          "window_hours": "Cheapest window length"
+        },
+        "data_description": {
+          "surcharge_percent": "Percentage of the market price.",
+          "surcharge": "Fixed amount per kWh.",
+          "grid_fee": "Fixed amount per kWh, the same at all hours.",
+          "vat": "Applied to everything above.",
+          "window_hours": "How long the appliance or charging should run."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach Energy-Charts. Try again later.",
+      "no_data": "Energy-Charts has no prices for this zone at the moment.",
+      "rate_limited": "Energy-Charts is limiting requests. Wait a minute and try again."
+    },
+    "abort": {
+      "already_configured": "This zone is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Your tariff",
+        "description": "Final price = (market price + margin + surcharge + grid fee) × (1 + VAT). Enter the amounts without VAT. Leave 0 to see the bare market price.",
+        "data": {
+          "surcharge_percent": "Supplier margin",
+          "surcharge": "Supplier surcharge",
+          "grid_fee": "Grid fee and levies",
+          "vat": "VAT",
+          "window_hours": "Cheapest window length"
+        },
+        "data_description": {
+          "surcharge_percent": "Percentage of the market price.",
+          "surcharge": "Fixed amount per kWh.",
+          "grid_fee": "Fixed amount per kWh, the same at all hours.",
+          "vat": "Applied to everything above.",
+          "window_hours": "How long the appliance or charging should run."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "current_price": {
+        "name": "Current price"
+      },
+      "market_price": {
+        "name": "Market price"
+      },
+      "next_price": {
+        "name": "Next price"
+      },
+      "lowest_today": {
+        "name": "Lowest price today"
+      },
+      "highest_today": {
+        "name": "Highest price today"
+      },
+      "average_today": {
+        "name": "Average price today"
+      },
+      "average_tomorrow": {
+        "name": "Average price tomorrow"
+      },
+      "cheapest_window_start": {
+        "name": "Cheapest window start"
+      }
+    },
+    "binary_sensor": {
+      "cheapest_window": {
+        "name": "Cheapest window"
+      },
+      "tomorrow_available": {
+        "name": "Tomorrow's prices available"
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_found": {
+      "message": "No loaded Energy-Charts Prices entry was found."
+    },
+    "entry_required": {
+      "message": "Several zones are set up; choose one in the zone field."
+    },
+    "no_window": {
+      "message": "The known prices contain no window that fits these limits."
+    }
+  },
+  "services": {
+    "get_cheapest_window": {
+      "name": "Get cheapest window",
+      "description": "Finds the cheapest contiguous period among the known future prices.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Zone",
+          "description": "Needed only if several zones are set up."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Length of the period."
+        },
+        "earliest_start": {
+          "name": "Earliest start",
+          "description": "Do not start before this time. Now if empty."
+        },
+        "latest_end": {
+          "name": "Latest end",
+          "description": "Be finished by this time."
+        }
+      }
+    }
+  }
+}

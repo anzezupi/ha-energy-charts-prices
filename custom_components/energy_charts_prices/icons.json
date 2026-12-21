@@ -1,0 +1,27 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "cheapest_window": {
+        "default": "mdi:piggy-bank-outline",
+        "state": { "on": "mdi:piggy-bank" }
+      },
+      "tomorrow_available": {
+        "default": "mdi:calendar-clock",
+        "state": { "on": "mdi:calendar-check" }
+      }
+    },
+    "sensor": {
+      "average_today": { "default": "mdi:approximately-equal" },
+      "average_tomorrow": { "default": "mdi:approximately-equal" },
+      "cheapest_window_start": { "default": "mdi:clock-start" },
+      "current_price": { "default": "mdi:cash" },
+      "highest_today": { "default": "mdi:arrow-up-bold" },
+      "lowest_today": { "default": "mdi:arrow-down-bold" },
+      "market_price": { "default": "mdi:chart-line" },
+      "next_price": { "default": "mdi:cash-fast" }
+    }
+  },
+  "services": {
+    "get_cheapest_window": { "service": "mdi:clock-outline" }
+  }
+}

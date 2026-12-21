@@ -1,0 +1,97 @@
+# Energy-Charts Prices for Home Assistant
+
+Custom integration (HACS) with **day-ahead electricity prices** for European
+bidding zones, including Slovenia. The prices come from the public API of
+[Energy-Charts](https://www.energy-charts.info) (Fraunhofer ISE). No account or
+API key is needed.
+
+- Today's and tomorrow's prices, in 15-minute steps where the market has them
+- Your own tariff: supplier margin, surcharge, grid fee and VAT
+- The cheapest window of the day, ready to use in automations
+- An action that finds the cheapest time for an appliance
+
+> This is an unofficial project, not affiliated with Fraunhofer ISE.
+
+## Installation
+
+1. In HACS open *⋮ → Custom repositories*, add
+   `https://github.com/anzezupi/ha-energy-charts-prices` as an **Integration**
+   and download **Energy-Charts Prices**.
+2. Restart Home Assistant.
+3. *Settings → Devices & services → Add integration → Energy-Charts Prices*.
+
+## Tariff
+
+```
+final price = (market price + margin + surcharge + grid fee) × (1 + VAT)
+```
+
+Enter the amounts without VAT, in EUR/kWh. Leave everything at 0 to see the bare
+market price. The margin is a percentage of the market price and is always
+added, also when the market price is negative.
+
+The grid fee is one amount for all hours. Grid fees that depend on the time of
+day, such as the Slovenian time blocks, are not supported yet.
+
+You can change the tariff later with **Configure** on the integration.
+
+## Entities
+
+| Entity | Meaning |
+| --- | --- |
+| Current price | Final price now. Attributes `today` and `tomorrow` hold all prices. |
+| Market price | Price now without your tariff |
+| Next price | Final price in the next interval |
+| Lowest / Highest price today | With the attribute `start` |
+| Average price today / tomorrow | Tomorrow is unknown until prices are published |
+| Cheapest window start | Today's cheapest window; once it is over, tomorrow's. Attributes `end` and `average_price`. |
+| Cheapest window (on/off) | On during the cheapest window |
+| Tomorrow's prices available (on/off) | Usually on from the early afternoon |
+
+For the Energy dashboard choose *Use an entity with current price* and select
+**Current price**.
+
+## Action
+
+```yaml
+action: energy_charts_prices.get_cheapest_window
+data:
+  duration: "02:00:00"
+  latest_end: "2026-12-22 07:00:00"
+response_variable: window
+```
+
+The response contains `start`, `end` and `average_price`.
+
+## Chart
+
+With [ApexCharts card](https://github.com/RomRider/apexcharts-card):
+
+```yaml
+type: custom:apexcharts-card
+graph_span: 2d
+span:
+  start: day
+now:
+  show: true
+series:
+  - entity: sensor.energy_charts_si_current_price
+    type: column
+    float_precision: 4
+    data_generator: |
+      return [...entity.attributes.today, ...entity.attributes.tomorrow]
+        .map((p) => [new Date(p.start).getTime(), p.price]);
+```
+
+## Data and licence
+
+Data: [Energy-Charts.info](https://www.energy-charts.info), Fraunhofer ISE. For
+some zones (such as SI, AT and DE-LU) prices are published under CC BY 4.0, source
+Bundesnetzagentur | SMARD.de. For others the API allows **private and internal
+use only**. The attribute `data_license` of *Current price* shows the terms for
+your zone.
+
+The integration makes one small request every one to six hours, and every 15 minutes
+only while it waits for tomorrow's prices.
+
+The code is released under the [MIT licence](LICENSE).

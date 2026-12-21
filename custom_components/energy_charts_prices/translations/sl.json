@@ -1,0 +1,132 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Trgovalno območje",
+        "description": "Izberi tržno območje, v katerem kupuješ elektriko. Vir podatkov: Energy-Charts.info (Fraunhofer ISE).",
+        "data": {
+          "zone": "Trgovalno območje"
+        }
+      },
+      "tariff": {
+        "title": "Tvoj tarifni izračun",
+        "description": "Končna cena = (tržna cena + marža + pribitek + omrežnina) × (1 + DDV). Zneske vnesi brez DDV. Pusti 0, če želiš videti samo tržno ceno.",
+        "data": {
+          "surcharge_percent": "Marža dobavitelja",
+          "surcharge": "Pribitek dobavitelja",
+          "grid_fee": "Omrežnina in prispevki",
+          "vat": "DDV",
+          "window_hours": "Dolžina najcenejšega termina"
+        },
+        "data_description": {
+          "surcharge_percent": "Odstotek tržne cene.",
+          "surcharge": "Fiksni znesek na kWh.",
+          "grid_fee": "Fiksni znesek na kWh, enak ob vseh urah.",
+          "vat": "Obračuna se na vse zgornje postavke.",
+          "window_hours": "Kako dolgo naj teče naprava ali polnjenje."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Energy-Charts ni dosegljiv. Poskusi pozneje.",
+      "no_data": "Energy-Charts trenutno nima cen za to območje.",
+      "rate_limited": "Energy-Charts omejuje število zahtev. Počakaj minuto in poskusi znova."
+    },
+    "abort": {
+      "already_configured": "To območje je že nastavljeno."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Tvoj tarifni izračun",
+        "description": "Končna cena = (tržna cena + marža + pribitek + omrežnina) × (1 + DDV). Zneske vnesi brez DDV. Pusti 0, če želiš videti samo tržno ceno.",
+        "data": {
+          "surcharge_percent": "Marža dobavitelja",
+          "surcharge": "Pribitek dobavitelja",
+          "grid_fee": "Omrežnina in prispevki",
+          "vat": "DDV",
+          "window_hours": "Dolžina najcenejšega termina"
+        },
+        "data_description": {
+          "surcharge_percent": "Odstotek tržne cene.",
+          "surcharge": "Fiksni znesek na kWh.",
+          "grid_fee": "Fiksni znesek na kWh, enak ob vseh urah.",
+          "vat": "Obračuna se na vse zgornje postavke.",
+          "window_hours": "Kako dolgo naj teče naprava ali polnjenje."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "current_price": {
+        "name": "Trenutna cena"
+      },
+      "market_price": {
+        "name": "Tržna cena"
+      },
+      "next_price": {
+        "name": "Naslednja cena"
+      },
+      "lowest_today": {
+        "name": "Najnižja cena danes"
+      },
+      "highest_today": {
+        "name": "Najvišja cena danes"
+      },
+      "average_today": {
+        "name": "Povprečna cena danes"
+      },
+      "average_tomorrow": {
+        "name": "Povprečna cena jutri"
+      },
+      "cheapest_window_start": {
+        "name": "Začetek najcenejšega termina"
+      }
+    },
+    "binary_sensor": {
+      "cheapest_window": {
+        "name": "Najcenejši termin"
+      },
+      "tomorrow_available": {
+        "name": "Jutrišnje cene na voljo"
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_found": {
+      "message": "Ni naloženega vnosa Energy-Charts Prices."
+    },
+    "entry_required": {
+      "message": "Nastavljenih je več območij; izberi eno v polju Območje."
+    },
+    "no_window": {
+      "message": "Med znanimi cenami ni termina, ki ustreza tem omejitvam."
+    }
+  },
+  "services": {
+    "get_cheapest_window": {
+      "name": "Poišči najcenejši termin",
+      "description": "Med znanimi prihodnjimi cenami poišče najcenejše neprekinjeno obdobje.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Območje",
+          "description": "Potrebno samo, če je nastavljenih več območij."
+        },
+        "duration": {
+          "name": "Trajanje",
+          "description": "Dolžina obdobja."
+        },
+        "earliest_start": {
+          "name": "Najzgodnejši začetek",
+          "description": "Ne začni pred tem časom. Prazno pomeni zdaj."
+        },
+        "latest_end": {
+          "name": "Najpoznejši konec",
+          "description": "Končaj do tega časa."
+        }
+      }
+    }
+  }
+}

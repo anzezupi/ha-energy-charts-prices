@@ -1,0 +1,17 @@
+get_cheapest_window:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: energy_charts_prices
+    duration:
+      required: true
+      default: "03:00:00"
+      selector:
+        duration:
+    earliest_start:
+      selector:
+        datetime:
+    latest_end:
+      selector:
+        datetime:
