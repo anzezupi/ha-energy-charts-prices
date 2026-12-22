@@ -30,6 +30,16 @@ jobs:
         with:
           python-version: "3.14"
       - run: pip install pytest-homeassistant-custom-component
+      - name: Install habluetooth in the version Home Assistant pins
+        # The test plugin patches it, but does not pin it itself.
+        run: |
+          pip install "$(python - <<'EOF'
+          import importlib.util, json, pathlib
+          root = pathlib.Path(importlib.util.find_spec("homeassistant").origin).parent
+          manifest = json.loads((root / "components/bluetooth/manifest.json").read_text())
+          print(next(r for r in manifest["requirements"] if r.startswith("habluetooth")))
+          EOF
+          )"
       - name: Run tests
         run: |
           set -o pipefail

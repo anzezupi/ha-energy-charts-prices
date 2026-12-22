@@ -1,9 +1,10 @@
 # Energy-Charts Prices for Home Assistant
 
-Custom integration (HACS) with **day-ahead electricity prices** for European
-bidding zones, including Slovenia. The prices come from the public API of
-[Energy-Charts](https://www.energy-charts.info) (Fraunhofer ISE). No account or
-API key is needed.
+Custom integration (HACS) with **day-ahead electricity prices** for 41 European
+bidding zones. These are the wholesale prices set for each zone the day before
+delivery, the ones dynamic tariffs are usually based on. They come from the
+public API of [Energy-Charts](https://www.energy-charts.info) (Fraunhofer ISE).
+No account or API key is needed.
 
 - Today's and tomorrow's prices, in 15-minute steps where the market has them
 - Your own tariff: supplier margin, surcharge, grid fee and VAT
@@ -11,6 +12,19 @@ API key is needed.
 - An action that finds the cheapest time for an appliance
 
 > This is an unofficial project, not affiliated with Fraunhofer ISE.
+
+## Supported markets
+
+| Region | Bidding zones |
+| --- | --- |
+| Central Europe | AT, CH, CZ, DE-LU, HU, PL, SI, SK |
+| Western Europe | BE, FR, NL |
+| Southern Europe | ES, GR, PT, IT (Calabria, Centre-North, Centre-South, North, Sardinia, Sicily, South) |
+| South-Eastern Europe | BG, HR, ME, RO, RS |
+| Nordics | DK1, DK2, FI, NO1–NO5, SE1–SE4 |
+| Baltics | EE, LT, LV |
+
+The integration reads only Energy-Charts, not the power exchanges directly.
 
 ## Installation
 
