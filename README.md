@@ -28,11 +28,14 @@ The integration reads only Energy-Charts, not the power exchanges directly.
 
 ## Installation
 
-1. In HACS open *⋮ → Custom repositories*, add
-   `https://github.com/anzezupi/ha-energy-charts-prices` as an **Integration**
-   and download **Energy-Charts Prices**.
+1. In HACS search for **Energy-Charts Prices** and download it.
 2. Restart Home Assistant.
-3. *Settings → Devices & services → Add integration → Energy-Charts Prices*.
+3. In Home Assistant go to *Settings → Devices & services → Add integration*,
+   search for **Energy-Charts Prices** and choose your bidding zone.
+
+If HACS does not find it yet, open *⋮ → Custom repositories* in HACS, add
+`https://github.com/anzezupi/ha-energy-charts-prices` with the type
+**Integration**, then continue with step 1.
 
 ## Tariff
 
