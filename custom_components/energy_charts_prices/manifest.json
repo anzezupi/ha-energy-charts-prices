@@ -1,8 +1,10 @@
 {
   "domain": "energy_charts_prices",
   "name": "Energy-Charts Prices",
+  "categories": ["energy.energy_prices"],
   "codeowners": ["@anzezupi"],
   "config_flow": true,
+  "connectivity": ["cloud"],
   "documentation": "https://github.com/anzezupi/ha-energy-charts-prices",
   "integration_type": "service",
   "iot_class": "cloud_polling",

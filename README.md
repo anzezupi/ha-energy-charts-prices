@@ -1,6 +1,6 @@
 # Energy-Charts Prices for Home Assistant
 
-Custom integration (HACS) with **day-ahead electricity prices** for 41 European
+Community integration with **day-ahead electricity prices** for 41 European
 bidding zones. These are the wholesale prices set for each zone the day before
 delivery, the ones dynamic tariffs are usually based on. They come from the
 public API of [Energy-Charts](https://www.energy-charts.info) (Fraunhofer ISE).
@@ -26,16 +26,26 @@ No account or API key is needed.
 
 The integration reads only Energy-Charts, not the power exchanges directly.
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
-1. In HACS search for **Energy-Charts Prices** and download it.
-2. Restart Home Assistant.
-3. In Home Assistant go to *Settings → Devices & services → Add integration*,
-   search for **Energy-Charts Prices** and choose your bidding zone.
+1. In Home Assistant go to *Settings → Marketplace*, search for
+   **Energy-Charts Prices** and select *Install*.
+2. Go to *Settings → Devices & services → Add integration*, search for
+   **Energy-Charts Prices** and choose your bidding zone.
 
-If HACS does not find it yet, open *⋮ → Custom repositories* in HACS, add
-`https://github.com/anzezupi/ha-energy-charts-prices` with the type
-**Integration**, then continue with step 1.
+If the Marketplace does not find it yet, add it from a link first:
+
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=anzezupi&repository=ha-energy-charts-prices&category=integration)
+
+Or select *Add from link* in the Marketplace and enter
+`https://github.com/anzezupi/ha-energy-charts-prices`. This needs a connected
+GitHub account.
+
+The Marketplace is part of Home Assistant 2026.11 and later. On older versions
+(2025.8 or later) install the integration through HACS and restart Home
+Assistant before step 2.
+<!-- ha-marketplace:exclude-end -->
 
 ## Tariff
 
