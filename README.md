@@ -92,7 +92,9 @@ The response contains `start`, `end` and `average_price`.
 
 ## Chart
 
-With [ApexCharts card](https://github.com/RomRider/apexcharts-card):
+With [ApexCharts card](https://github.com/RomRider/apexcharts-card). Replace the
+entity with your own **Current price** sensor; its ID can also contain the name of
+an area:
 
 ```yaml
 type: custom:apexcharts-card
