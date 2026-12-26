@@ -21,7 +21,7 @@ from custom_components.energy_charts_prices.diagnostics import (
     async_get_config_entry_diagnostics,
 )
 
-from .conftest import payload
+from .conftest import mock_backup, mock_backup_down, payload
 
 PREFIX = "sensor.energy_charts_si_"
 CHEAP = round((0.02 * 1.1 + 0.03) * 1.22, 5)
@@ -112,6 +112,7 @@ async def test_outage(
 
     aioclient_mock.clear_requests()
     aioclient_mock.get(API_URL, status=429, headers={"Retry-After": "1200"})
+    mock_backup_down(aioclient_mock)
     await advance(hass, freezer, "2026-12-21T14:20:00+01:00")
     assert float(value(hass, "current_price")) == NORMAL
     assert entry.runtime_data.update_interval >= timedelta(seconds=1200)
@@ -128,10 +129,70 @@ async def test_outage(
 async def test_setup_retry(
     hass: HomeAssistant, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
 ) -> None:
-    """Setup is retried when the API is down."""
+    """Setup is retried when both sources are down."""
     aioclient_mock.get(API_URL, status=500)
+    mock_backup_down(aioclient_mock)
     await setup(hass, entry)
     assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_no_backup_for_zone(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Zones SMARD.de does not cover never ask it."""
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="HR", data={"zone": "HR"})
+    entry.add_to_hass(hass)
+    aioclient_mock.get(API_URL, status=503)
+    await setup(hass, entry)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert aioclient_mock.call_count == 1
+
+
+# A Sunday, so tomorrow is in the next weekly file.
+@pytest.mark.freeze_time("2026-12-27T14:00:00+01:00")
+async def test_backup_at_start(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """The backup starts the integration; Energy-Charts takes over again later."""
+    aioclient_mock.get(API_URL, status=503)
+    mock_backup(aioclient_mock, "2026-12-26", 3)
+    await setup(hass, entry)
+    state = hass.states.get(PREFIX + "current_price")
+    assert float(state.state) == NORMAL
+    assert state.attributes["attribution"] == "Data: Bundesnetzagentur | SMARD.de"
+    assert len(state.attributes["today"]) == len(state.attributes["tomorrow"]) == 96
+    assert float(value(hass, "lowest_price_today")) == CHEAP
+    assert value(hass, "cheapest_window_start") == "2026-12-28T01:00:00+00:00"
+    # The index and two weeks; the old week is skipped.
+    assert aioclient_mock.call_count == 4
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(API_URL, json=payload("2026-12-27", 2))
+    await advance(hass, freezer, "2026-12-27T20:10:00+01:00")
+    state = hass.states.get(PREFIX + "current_price")
+    assert "Energy-Charts.info" in state.attributes["attribution"]
+
+
+@pytest.mark.freeze_time("2026-12-24T12:30:00+01:00")
+async def test_backup_brings_tomorrow(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """The outage of 24 December: today is known, tomorrow comes from the backup."""
+    aioclient_mock.get(API_URL, json=payload("2026-12-24", 1))
+    await setup(hass, entry)
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(API_URL, status=503)
+    mock_backup(aioclient_mock, "2026-12-24", 2)
+    await advance(hass, freezer, "2026-12-24T13:40:00+01:00")
+    assert float(value(hass, "average_price_tomorrow")) > 0
+    await advance(hass, freezer, "2026-12-25T00:00:01+01:00")
+    assert float(value(hass, "current_price")) == NORMAL
 
 
 @pytest.mark.freeze_time("2026-12-21T12:07:00+01:00")

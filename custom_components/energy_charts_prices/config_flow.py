@@ -24,7 +24,13 @@ from homeassistant.helpers.selector import (
 )
 from homeassistant.util import dt as dt_util
 
-from .api import EnergyChartsError, NoDataError, RateLimitError, fetch_prices
+from .api import (
+    EnergyChartsError,
+    NoDataError,
+    RateLimitError,
+    fetch_backup,
+    fetch_prices,
+)
 from .const import (
     CONF_GRID_FEE,
     CONF_SURCHARGE,
@@ -89,10 +95,15 @@ class PricesConfigFlow(ConfigFlow, domain=DOMAIN):
             self._zone = user_input[CONF_ZONE]
             await self.async_set_unique_id(self._zone)
             self._abort_if_unique_id_configured()
+            session = async_get_clientsession(self.hass)
             try:
-                await fetch_prices(
-                    async_get_clientsession(self.hass), self._zone, dt_util.utcnow()
-                )
+                try:
+                    await fetch_prices(session, self._zone, dt_util.utcnow())
+                except EnergyChartsError as err:
+                    try:
+                        await fetch_backup(session, self._zone, dt_util.utcnow())
+                    except EnergyChartsError:
+                        raise err from None
             except NoDataError:
                 errors["base"] = "no_data"
             except RateLimitError:

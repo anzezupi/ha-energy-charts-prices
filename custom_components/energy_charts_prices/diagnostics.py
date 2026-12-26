@@ -19,6 +19,7 @@ async def async_get_config_entry_diagnostics(
         "options": dict(entry.options),
         "last_update_success": coordinator.last_update_success,
         "update_interval": str(coordinator.update_interval),
+        "source": coordinator.data.source,
         "time_zone": str(coordinator.data.time_zone),
         "intervals": [
             [i.start.isoformat(), i.end.isoformat(), i.market, round(i.total, 5)]

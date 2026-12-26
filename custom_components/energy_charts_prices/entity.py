@@ -15,7 +15,6 @@ class PricesEntity(CoordinatorEntity[PricesCoordinator]):
     """An entity of one bidding zone."""
 
     _attr_has_entity_name = True
-    _attr_attribution = "Data: Energy-Charts.info (Fraunhofer ISE)"
 
     def __init__(
         self, coordinator: PricesCoordinator, description: EntityDescription
@@ -33,6 +32,11 @@ class PricesEntity(CoordinatorEntity[PricesCoordinator]):
             entry_type=DeviceEntryType.SERVICE,
             configuration_url="https://www.energy-charts.info",
         )
+
+    @property
+    def attribution(self) -> str:
+        """Name the source of the prices shown."""
+        return f"Data: {self.coordinator.data.source}"
 
     @property
     def available(self) -> bool:

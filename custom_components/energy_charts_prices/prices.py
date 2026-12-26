@@ -90,6 +90,7 @@ class PriceBook:
         """Apply the tariff."""
         self.time_zone = data.time_zone
         self.license = data.license
+        self.source = data.source
         self.intervals = [
             Interval(i.start, i.end, i.price, tariff.total(i.price))
             for i in data.intervals

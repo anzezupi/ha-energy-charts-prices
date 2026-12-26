@@ -1,4 +1,4 @@
-"""Client for the public Energy-Charts API (Fraunhofer ISE)."""
+"""Client for Energy-Charts (Fraunhofer ISE), with SMARD.de as the backup."""
 
 from __future__ import annotations
 
@@ -9,9 +9,12 @@ from zoneinfo import ZoneInfo
 
 import aiohttp
 
-from .const import API_URL
+from .const import API_URL, BACKUP_MARKETS, BACKUP_URL
 
 TIMEOUT = aiohttp.ClientTimeout(total=30)
+
+SOURCE = "Energy-Charts.info (Fraunhofer ISE)"
+BACKUP_SOURCE = "Bundesnetzagentur | SMARD.de"
 
 
 class EnergyChartsError(Exception):
@@ -47,6 +50,7 @@ class MarketData:
     intervals: tuple[MarketInterval, ...]
     time_zone: ZoneInfo
     license: str
+    source: str = SOURCE
 
 
 def parse(payload: dict[str, Any]) -> MarketData:
@@ -99,3 +103,47 @@ async def fetch_prices(
     except (aiohttp.ClientError, TimeoutError, ValueError) as err:
         raise EnergyChartsError(f"Request failed: {err!r}") from err
     return parse(payload)
+
+
+async def _backup_json(session: aiohttp.ClientSession, path: str) -> Any:
+    try:
+        async with session.get(f"{BACKUP_URL}/{path}", timeout=TIMEOUT) as response:
+            response.raise_for_status()
+            return await response.json()
+    except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+        raise EnergyChartsError(f"Backup request failed: {err!r}") from err
+
+
+async def fetch_backup(
+    session: aiohttp.ClientSession, zone: str, now: datetime
+) -> MarketData:
+    """Fetch the same prices from SMARD.de, which serves them in weekly files."""
+    if (market := BACKUP_MARKETS.get(zone)) is None:
+        raise EnergyChartsError(f"No backup source for {zone}")
+    first, last = now - timedelta(days=2), now + timedelta(days=2)
+    prices: dict[datetime, float] = {}
+    try:
+        index = await _backup_json(session, f"{market}/DE/index_quarterhour.json")
+        for week in index["timestamps"]:
+            start = datetime.fromtimestamp(week / 1000, UTC)
+            # The week in which summer time ends is an hour longer.
+            if start > last or start + timedelta(days=7, hours=1) < first:
+                continue
+            series = await _backup_json(
+                session, f"{market}/DE/{market}_DE_quarterhour_{week}.json"
+            )
+            for stamp, price in series["series"]:
+                moment = datetime.fromtimestamp(stamp / 1000, UTC)
+                if price is not None and first <= moment <= last:
+                    prices[moment] = float(price)
+    except (KeyError, TypeError, ValueError) as err:
+        raise EnergyChartsError(f"Unexpected backup response: {err!r}") from err
+    length = timedelta(minutes=15)
+    if not any(start <= now < start + length for start in prices):
+        raise NoDataError(f"The backup has no current price for {zone}")
+    intervals = tuple(
+        MarketInterval(start, start + length, prices[start] / 1000)
+        for start in sorted(prices)
+    )
+    # All covered zones share Central European Time.
+    return MarketData(intervals, ZoneInfo("Europe/Berlin"), "CC BY 4.0", BACKUP_SOURCE)

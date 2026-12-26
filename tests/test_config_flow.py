@@ -16,7 +16,7 @@ from homeassistant.util import dt as dt_util
 
 from custom_components.energy_charts_prices.const import API_URL, DOMAIN
 
-from .conftest import OPTIONS, payload
+from .conftest import OPTIONS, mock_backup, mock_backup_down, payload
 
 
 def today() -> dict:
@@ -42,6 +42,7 @@ async def test_flow(
     """An error is shown and the flow can be finished afterwards."""
     hass.config.country = "SI"
     aioclient_mock.get(API_URL, **response)
+    mock_backup_down(aioclient_mock)
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
@@ -63,6 +64,18 @@ async def test_flow(
     assert result["data"] == {"zone": "SI"}
     assert result["options"] == OPTIONS
     await hass.async_block_till_done()
+
+
+async def test_flow_in_outage(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A zone can be added while only the backup works."""
+    aioclient_mock.get(API_URL, status=503)
+    mock_backup(aioclient_mock, dt_util.utcnow().date().isoformat(), 2)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}, data={"zone": "SI"}
+    )
+    assert result["step_id"] == "tariff"
 
 
 async def test_already_configured(hass: HomeAssistant, entry: MockConfigEntry) -> None:

@@ -13,7 +13,7 @@ from homeassistant.helpers.event import async_track_utc_time_change
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import EnergyChartsError, RateLimitError, fetch_prices
+from .api import EnergyChartsError, RateLimitError, fetch_backup, fetch_prices
 from .const import CONF_WINDOW_HOURS, CONF_ZONE, DEFAULT_WINDOW_HOURS, DOMAIN
 from .prices import PriceBook, Tariff
 
@@ -64,21 +64,31 @@ class PricesCoordinator(DataUpdateCoordinator[PriceBook]):
         self.update_interval = interval + timedelta(seconds=random.randint(0, 120))
 
     async def _async_update_data(self) -> PriceBook:
-        """Fetch prices, keeping the known ones through an outage."""
+        """Fetch prices; in an outage keep the known ones or ask the backup."""
         now = dt_util.utcnow()
+        session = async_get_clientsession(self.hass)
         try:
-            data = await fetch_prices(
-                async_get_clientsession(self.hass), self.zone, now
-            )
+            data = await fetch_prices(session, self.zone, now)
         except EnergyChartsError as err:
             wait = POLL_ERROR
             if isinstance(err, RateLimitError):
                 wait = max(wait, timedelta(seconds=err.retry_after))
             self._poll_in(wait)
-            if self.data and self.data.at(now):
+            known = self.data if self.data and self.data.at(now) else None
+            if known and next_poll(known, now) != POLL_WAITING:
                 _LOGGER.debug("Keeping the known prices: %s", err)
-                return self.data
-            raise UpdateFailed(str(err)) from err
+                return known
+            try:
+                data = await fetch_backup(session, self.zone, now)
+            except EnergyChartsError as backup_err:
+                _LOGGER.debug("No help from the backup: %s", backup_err)
+                if known:
+                    return known
+                raise UpdateFailed(str(err)) from err
+            _LOGGER.debug("Using the backup source: %s", err)
+            book = PriceBook(data, self.tariff)
+            self._poll_in(max(wait, next_poll(book, now)))
+            return book
         book = PriceBook(data, self.tariff)
         self._poll_in(next_poll(book, now))
         return book

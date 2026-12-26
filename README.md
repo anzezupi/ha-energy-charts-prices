@@ -24,7 +24,11 @@ No account or API key is needed.
 | Nordics | DK1, DK2, FI, NO1–NO5, SE1–SE4 |
 | Baltics | EE, LT, LV |
 
-The integration reads only Energy-Charts, not the power exchanges directly.
+The integration reads Energy-Charts, not the power exchanges directly. While
+Energy-Charts is down, it takes the same prices from
+[SMARD.de](https://www.smard.de) (Bundesnetzagentur, CC BY 4.0). This backup
+covers AT, BE, CH, CZ, DE-LU, DK1, DK2, FR, HU, IT-North, NL, NO2, PL and SI.
+The `attribution` attribute of each sensor names the source in use.
 
 <!-- ha-marketplace:exclude-start -->
 ## Installation
@@ -121,6 +125,7 @@ use only**. The attribute `data_license` of *Current price* shows the terms for
 your zone.
 
 The integration makes one small request every one to six hours, and every 15 minutes
-only while it waits for tomorrow's prices.
+only while it waits for tomorrow's prices. In an outage it tries again every few
+minutes when it has nothing to show, and asks SMARD.de only when prices are missing.
 
 The code is released under the [MIT licence](LICENSE).
